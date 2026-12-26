@@ -10,6 +10,10 @@ app.use(express.json());
 app.use('/uploads', express.static(uploads.dir));
 app.use('/api/images', require('./routes/images'));
 
+const dist = require('path').join(__dirname, '../client/dist');
+app.use(express.static(dist));
+app.get(/^\/(?!api|uploads|ws).*/, (req, res) => res.sendFile(require('path').join(dist, 'index.html')));
+
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
 app.use((err, req, res, next) => {
   const bad = ['ValidationError', 'CastError', 'MulterError'].includes(err.name);
